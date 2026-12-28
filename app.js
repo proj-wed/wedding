@@ -29,11 +29,12 @@ const door = p => { prog = p; const o = seg(p,0,.68), z = soft(seg(p,.5,1)), out
   intro.style.setProperty('--sh', .55*o); q1('.seam').style.display = p > 0 ? 'none' : '';
   q1('.glow').style.opacity = 1 - seg(p,.1,.46); q1('.floor i').style.opacity = seg(p,0,.35);
   q1('.names').style.opacity = 1 - seg(p,.02,.25);
-  cam.style.transform = calm ? '' : `scale(${(1 + 1.1*z).toFixed(4)})`; cam.style.opacity = $('fall').style.opacity = out; };
+  cam.style.transform = calm ? '' : `scale(${(1 + 1.1*z).toFixed(4)})`; cam.style.opacity = $('fall').style.opacity = out;
+  if (opened && p > .8) document.body.classList.remove('shut'); };   // 문이 사라지는 동안 글자가 이어서 떠오름
 const glide = (to, ms, done) => { cancelAnimationFrame(raf); const from = prog, t0 = performance.now();
   const f = t => { const k = Math.min(1, Math.max(0, (t-t0)/ms)); door(from + (to-from)*(from > .05 || to === 0 ? 1-(1-k)**2 : ease(k))); k < 1 ? raf = requestAnimationFrame(f) : done && done(); }; raf = requestAnimationFrame(f); };
 const open = async () => { if (opened) return; opened = true;
-  glide(1, 5800*(1 - prog*.5), () => { intro.hidden = true; document.body.classList.remove('shut'); });
+  glide(1, 3800*(1 - prog*.5), () => { intro.hidden = true; });
   if (want && bgm.paused && !await play()) addEventListener('click', e => { if (!e.target.closest('#snd') && want && bgm.paused) play(); }, { once: true, capture: true }); };
 intro.onpointerdown = e => { if (opened) return; cancelAnimationFrame(raf); drag = { x: e.clientX, y: e.clientY, p: prog, far: 0 }; intro.setPointerCapture(e.pointerId); };
 intro.onpointermove = e => { if (!drag || opened) return; const d = Math.hypot(e.clientX - drag.x, e.clientY - drag.y); drag.far = Math.max(drag.far, d);
